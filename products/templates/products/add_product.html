@@ -1,71 +1,95 @@
 {% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Add Product | SGIMS</title>
+    <meta charset="UTF-8">
+    <title>Adil General Store | Add Product</title>
 
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- App CSS -->
     <link href="{% static 'css/style.css' %}" rel="stylesheet">
 </head>
 
-<body style="background:#f5f7fb;">
+<body class="bg-light">
 
-<div class="container mt-5">
+<div class="container app-container">
 
-    <div class="card shadow p-4">
-        <h4 class="mb-4">➕ Add New Product</h4>
+    <div class="card app-card add-product-card">
 
-        <form method="POST">
-            {% csrf_token %}
-
-            <div class="mb-3">
-                <label class="form-label">Product Name</label>
-                <input type="text" name="name" class="form-control" required>
+        <!-- HEADER -->
+        <div class="card-header app-header">
+            <div class="app-title">
+                ➕ Add New Product
             </div>
-
-            <div class="mb-3">
-                <label class="form-label">Category</label>
-            <select name="category" class="form-control">
-                 <option value="">-- No Category --</option>
-                 {% for cat in categories %}
-             <option value="{{ cat.id }}">{{ cat.name }}</option>
-             {% endfor %}
-        </select>
-        <div class="mb-3">
-            <label class="form-label">Or Add New Category</label>
-             <input type="text" name="new_category" class="form-control" placeholder="e.g. Belt, Cosmetics">
         </div>
-            </div>
 
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Purchase Price</label>
-                    <input type="number" step="0.01" name="purchase_price" class="form-control" required>
+        <!-- FORM -->
+        <div class="card-body">
+            <form method="POST" class="add-product-form">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Product Name</label>
+                    <input type="text" name="name" class="form-control" required>
                 </div>
 
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Sale Price</label>
-                    <input type="number" step="0.01" name="sale_price" class="form-control" required>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Quantity</label>
-                    <input type="number" name="quantity" class="form-control" required>
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-control">
+                        <option value="">-- No Category --</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
 
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Expiry Date</label>
-                    <input type="date" name="expiry_date" class="form-control">
+                <div class="mb-3">
+                    <label class="form-label">Or Add New Category</label>
+                    <input
+                        type="text"
+                        name="new_category"
+                        class="form-control"
+                        placeholder="e.g. Belt, Cosmetics"
+                    >
                 </div>
-            </div>
 
-            <div class="d-flex justify-content-between">
-                <a href="/" class="btn btn-secondary">⬅ Back</a>
-                <button type="submit" class="btn btn-primary">Save Product</button>
-            </div>
-        </form>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Purchase Price</label>
+                        <input type="number" step="0.01" name="purchase_price" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Sale Price</label>
+                        <input type="number" step="0.01" name="sale_price" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="quantity" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Expiry Date</label>
+                        <input type="date" name="expiry_date" class="form-control">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/" class="btn btn-secondary">
+                        ⬅ Back
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        Save Product
+                    </button>
+                </div>
+            </form>
+        </div>
+
     </div>
 
 </div>

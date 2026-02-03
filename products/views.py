@@ -1,85 +1,82 @@
-import json
-import uuid
-from decimal import Decimal
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
+from django.db import transaction
+from django.utils import timezone
+from decimal import Decimal
+import json
 
 from .models import Product, Category, Sale, SaleItem
 
 
-# ======================================================
-# PRODUCT LIST (Inventory Dashboard)
-# ======================================================
+# =====================================================
+# PRODUCT LIST
+# =====================================================
 def product_list(request):
-    products = Product.objects.all().order_by("name", "id")
+    products = Product.objects.all().order_by("-id")
     return render(request, "products/product_list.html", {
         "products": products
     })
 
 
-# ======================================================
-# ADD PRODUCT (with new category option)
-# ======================================================
+# =====================================================
+# ADD PRODUCT
+# =====================================================
 def add_product(request):
     categories = Category.objects.all()
 
     if request.method == "POST":
         category = None
 
-        # New category entered
         if request.POST.get("new_category"):
             category, _ = Category.objects.get_or_create(
-                name=request.POST["new_category"].strip()
+                name=request.POST.get("new_category").strip()
             )
-
-        # Selected category
         elif request.POST.get("category"):
-            category = Category.objects.get(id=request.POST["category"])
+            category = Category.objects.get(id=request.POST.get("category"))
 
         Product.objects.create(
-            name=request.POST["name"].strip(),
+            name=request.POST.get("name").strip(),
             category=category,
-            purchase_price=Decimal(request.POST["purchase_price"]),
-            sale_price=Decimal(request.POST["sale_price"]),
-            quantity=int(request.POST["quantity"]),
+            purchase_price=request.POST.get("purchase_price") or 0,
+            sale_price=request.POST.get("sale_price") or 0,
+            quantity=int(request.POST.get("quantity") or 0),
             expiry_date=request.POST.get("expiry_date") or None
         )
 
-        return redirect("product_list")
+        return redirect("/")
 
     return render(request, "products/add_product.html", {
         "categories": categories
     })
 
 
-# ======================================================
+# =====================================================
 # EDIT PRODUCT
-# ======================================================
+# =====================================================
 def edit_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
     categories = Category.objects.all()
 
     if request.method == "POST":
-        category = None
+        product.name = request.POST.get("name")
+        product.purchase_price = request.POST.get("purchase_price") or 0
+        product.sale_price = request.POST.get("sale_price") or 0
+        product.quantity = request.POST.get("quantity") or 0
+        product.expiry_date = request.POST.get("expiry_date") or None
 
         if request.POST.get("new_category"):
             category, _ = Category.objects.get_or_create(
-                name=request.POST["new_category"].strip()
+                name=request.POST.get("new_category").strip()
             )
+            product.category = category
         elif request.POST.get("category"):
-            category = Category.objects.get(id=request.POST["category"])
+            product.category = Category.objects.get(id=request.POST.get("category"))
+        else:
+            product.category = None
 
-        product.name = request.POST["name"].strip()
-        product.category = category
-        product.purchase_price = Decimal(request.POST["purchase_price"])
-        product.sale_price = Decimal(request.POST["sale_price"])
-        product.quantity = int(request.POST["quantity"])
-        product.expiry_date = request.POST.get("expiry_date") or None
         product.save()
-
-        return redirect("product_list")
+        return redirect("/")
 
     return render(request, "products/edit_product.html", {
         "product": product,
@@ -87,96 +84,124 @@ def edit_product(request, pk):
     })
 
 
-# ======================================================
+# =====================================================
 # DELETE PRODUCT
-# ======================================================
+# =====================================================
 def delete_product(request, pk):
     product = get_object_or_404(Product, pk=pk)
     product.delete()
-    return redirect("product_list")
+    return redirect("/")
 
 
-# ======================================================
+# =====================================================
 # POS SCREEN
-# ======================================================
+# =====================================================
 def pos_view(request):
-    products = Product.objects.filter(quantity__gt=0).order_by("name")
+    products = list(
+        Product.objects.filter(quantity__gt=0)
+        .values("id", "name", "sale_price")
+    )
+
+    last_sale = Sale.objects.order_by("-id").first()
+
     return render(request, "products/pos.html", {
-        "products": products
+        "products": products,
+        "last_bill_no": last_sale.bill_no if last_sale else 0
     })
 
 
-# ======================================================
-# COMPLETE SALE (POS → DATABASE)
-# ======================================================
+# =====================================================
+# COMPLETE SALE (FINAL – DISCOUNT + CUSTOMER READY)
+# =====================================================
 @csrf_exempt
+@transaction.atomic
 def complete_sale(request):
     if request.method != "POST":
-        return JsonResponse({
-            "success": False,
-            "error": "Invalid request method"
-        })
+        return JsonResponse({"success": False, "error": "Invalid request"})
 
-    try:
-        data = json.loads(request.body)
-        cart = data.get("cart", [])
+    # ===============================
+    # READ DATA FROM JS
+    # ===============================
+    data = json.loads(request.body)
 
-        if not cart:
-            return JsonResponse({
-                "success": False,
-                "error": "Cart is empty"
-            })
+    cart = data.get("cart", [])
+    discount_type = data.get("discount_type", "none")
+    discount_value = Decimal(str(data.get("discount_value", 0)))
+    customer_type = data.get("customer_type", "walkin")
+    customer_name = data.get("customer_name", "").strip() or None
 
-        # Generate Bill Number
-        bill_no = f"BILL-{uuid.uuid4().hex[:8].upper()}"
+    if not cart:
+        return JsonResponse({"success": False, "error": "Cart empty"})
 
-        sale = Sale.objects.create(
-            bill_no=bill_no,
-            total_amount=Decimal("0.00")
+    # ===============================
+    # BILL NUMBER
+    # ===============================
+    last_sale = Sale.objects.order_by("-id").first()
+    next_bill_no = last_sale.bill_no + 1 if last_sale else 1
+
+    # ===============================
+    # TOTAL BEFORE DISCOUNT
+    # ===============================
+    total_before = Decimal("0.00")
+
+    for item in cart:
+        product = Product.objects.get(id=item["id"])
+        qty = int(item["qty"])
+        line_total = Decimal(qty) * product.sale_price
+        total_before += line_total
+
+    # ===============================
+    # DISCOUNT CALCULATION
+    # ===============================
+    discount_amount = Decimal("0.00")
+
+    if discount_type == "percent":
+        discount_amount = (total_before * discount_value) / Decimal("100")
+    elif discount_type == "rs":
+        discount_amount = discount_value
+
+    total_after = total_before - discount_amount
+    if total_after < 0:
+        total_after = Decimal("0.00")
+
+    # ===============================
+    # CREATE SALE
+    # ===============================
+    sale = Sale.objects.create(
+        bill_no=next_bill_no,
+        customer_type=customer_type,
+        customer_name=customer_name,
+        discount_type=discount_type,
+        discount_value=discount_value,
+        total_before_discount=total_before,
+        total_after_discount=total_after,
+    )
+
+    # ===============================
+    # SAVE ITEMS + UPDATE STOCK
+    # ===============================
+    for item in cart:
+        product = Product.objects.get(id=item["id"])
+        qty = int(item["qty"])
+
+        SaleItem.objects.create(
+            sale=sale,
+            product=product,
+            qty=qty,
+            price=product.sale_price,
+            total=Decimal(qty) * product.sale_price
         )
 
-        grand_total = Decimal("0.00")
+        product.quantity -= qty
+        product.save()
 
-        for item in cart:
-            product = Product.objects.get(name=item["name"])
-
-            qty = int(item["qty"])
-            price = Decimal(str(item["price"]))
-            subtotal = price * qty
-
-            # Stock check
-            if product.quantity < qty:
-                return JsonResponse({
-                    "success": False,
-                    "error": f"Not enough stock for {product.name}"
-                })
-
-            # Save sale item
-            SaleItem.objects.create(
-                sale=sale,
-                product=product,
-                quantity=qty,
-                price=price,
-                subtotal=subtotal
-            )
-
-            # Minus stock
-            product.quantity -= qty
-            product.save()
-
-            grand_total += subtotal
-
-        sale.total_amount = grand_total
-        sale.save()
-
-        return JsonResponse({
-            "success": True,
-            "bill_no": bill_no,
-            "total": str(grand_total)
-        })
-
-    except Exception as e:
-        return JsonResponse({
-            "success": False,
-            "error": str(e)
-        })
+    # ===============================
+    # RESPONSE TO JS
+    # ===============================
+    return JsonResponse({
+        "success": True,
+        "bill_no": sale.bill_no,
+        "ref_id": sale.ref_id,
+        "date": sale.date.strftime("%d-%b-%Y, %I:%M %p"),
+        "total": str(total_after),
+    })

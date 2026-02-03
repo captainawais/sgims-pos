@@ -2,167 +2,210 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>POS | Billing</title>
+  <meta charset="UTF-8">
+  <title>Adil General Store | POS Billing</title>
 
-    <!-- Bootstrap CSS (layout & grid) -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Main Project CSS -->
-    <link href="{% static 'css/style.css' %}" rel="stylesheet">
-    
-
+  <!-- Project CSS -->
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
 </head>
-<body>
 
-<!-- =========================
-     POS MAIN CONTAINER
-     ========================= -->
-<div class="container-fluid mt-3">
-    <div class="row">
+<body class="pos-body">
 
-        <!-- =========================
-             LEFT PANEL: PRODUCT LIST
-             Purpose:
-             - Salesman product select kare
-             - JS yahin se product pick karega
-             ========================= -->
-        <div class="col-md-4">
-            <div class="card p-3 pos-card">
+<div class="container-fluid pos-container">
+  <div class="row g-3">
 
-                <h5 class="mb-2">Products</h5>
+    <!-- =========================
+         LEFT: SEARCH + PRODUCTS
+    ========================== -->
+    <div class="col-md-4">
+      <div class="card pos-card pos-left">
 
-                <!-- Product / Barcode Search
-                     (Future JS: search / filter) -->
-                <input type="text"
-                       class="form-control mb-3"
-                       placeholder="Search product / barcode">
+        <h5 class="pos-title">Products</h5>
 
-                <!-- PRODUCT LIST (Scrollable)
-                     .pos-product-item = JS yahin se data uthata hai -->
-                <div class="pos-product-list">
+        <input
+          type="text"
+          id="searchInput"
+          class="form-control pos-search"
+          placeholder="Search product / barcode"
+          autocomplete="off"
+        >
 
-                    <!-- SINGLE PRODUCT CARD -->
-                    <div class="pos-product-item">
-                        <div>
-                            <!-- Product Name -->
-                            <strong>Rice 5kg</strong><br>
+        <div id="searchResults" class="list-group pos-search-results"></div>
 
-                            <!-- Product Price
-                                 JS price yahin se read karega -->
-                            <small>Rs 2200</small>
-                        </div>
+        <hr class="pos-divider">
 
-                        <!-- ADD BUTTON
-                             JS yahan click event lagata hai -->
-                        <button class="btn btn-sm btn-outline-primary">
-                            Add
-                        </button>
-                    </div>
+        <div id="productsBox" class="pos-product-list"></div>
 
-                    <!-- SINGLE PRODUCT CARD -->
-                    <div class="pos-product-item">
-                        <div>
-                            <strong>Sugar</strong><br>
-                            <small>Rs 170</small>
-                        </div>
-
-                        <button class="btn btn-sm btn-outline-primary">
-                            Add
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <!-- =========================
-             CENTER PANEL: CART / BILL
-             Purpose:
-             - Current bill items
-             - Qty increase/decrease
-             - Remove item
-             ========================= -->
-        <div class="col-md-4">
-            <div class="card p-3 pos-card">
-
-                <h5 class="mb-3">Current Bill</h5>
-
-                <table class="table table-sm">
-                    <thead>
-                        <tr>
-                            <th>Item</th>
-                            <th>Qty</th>
-                            <th>Total</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-
-                    <!-- CART BODY
-                         ID = cartBody
-                         JS yahan rows inject karta hai -->
-                    <tbody id="cartBody">
-                        <!-- JS dynamically rows add karega -->
-                    </tbody>
-                </table>
-
-            </div>
-        </div>
-
-        <!-- =========================
-             RIGHT PANEL: PAYMENT
-             Purpose:
-             - Total amount
-             - Cash receive
-             - Bill complete
-             ========================= -->
-        <div class="col-md-4">
-            <div class="card p-3 pos-card">
-
-                <h5 class="mb-3">Payment</h5>
-
-                <!-- GRAND TOTAL
-                     ID = grandTotal
-                     JS live update karta hai -->
-                <div class="mb-2">
-                    <strong>Total:</strong>
-                    <span class="float-end" id="grandTotal">Rs 0</span>
-                </div>
-
-                <!-- CASH RECEIVED
-                     (Future logic: return calculate) -->
-                <div class="mb-2">
-                    <label class="form-label">Cash Received</label>
-                    <input type="number" class="form-control">
-                </div>
-
-                <!-- RETURN AMOUNT
-                     (Future JS logic) -->
-                <div class="mb-3">
-                    <strong>Return:</strong>
-                    <span class="float-end">Rs 0</span>
-                </div>
-
-                <!-- COMPLETE SALE
-                     (Future: backend save + stock minus) -->
-                <button class="btn btn-success w-100 mb-2" id="completeSaleBtn">
-                    Complete Sale
-                </button>
-
-                <!-- PRINT BILL
-                     (Future: PDF / receipt print) -->
-                <button class="btn btn-outline-secondary w-100">
-                    Print Bill
-                </button>
-
-            </div>
-        </div>
-
+      </div>
     </div>
+
+    <!-- =========================
+         CENTER: CURRENT BILL
+    ========================== -->
+    <div class="col-md-4">
+      <div class="card pos-card pos-center">
+
+        <div class="d-flex justify-content-between pos-bill-header">
+          <strong>Current Bill</strong>
+          <small class="text-muted">
+            Last Bill:
+            <span id="currentBillNo">—</span>
+          </small>
+        </div>
+
+        <table class="table table-sm align-middle pos-cart-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="pos-qty-col">Qty</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+
+      </div>
+    </div>
+
+    <!-- =========================
+         RIGHT: PAYMENT
+    ========================== -->
+    <div class="col-md-4">
+      <div class="card pos-card pos-right">
+
+        <h5 class="pos-title">Payment</h5>
+
+        <div class="d-flex justify-content-between pos-total-row">
+          <strong>Total:</strong>
+          <span id="grandTotal">Rs 0.00</span>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Cash Received</label>
+          <input type="number" id="cashInput" class="form-control" placeholder="Enter cash">
+        </div>
+
+        <!-- DISCOUNT -->
+        <div class="discount-box">
+          <label class="section-label">Discount</label>
+
+          <div class="discount-row">
+            <select id="discountType" class="discount-type">
+              <option value="none">No Discount</option>
+              <option value="percent">Percentage (%)</option>
+              <option value="rs">Amount (Rs)</option>
+            </select>
+
+            <input
+              type="number"
+              id="discountValue"
+              class="discount-input"
+              placeholder="0"
+              value="0"
+              min="0"
+            >
+          </div>
+        </div>
+
+        <!-- CUSTOMER -->
+        <div class="customer-box">
+          <label class="section-label">Customer</label>
+
+          <select id="customerType" class="customer-type">
+            <option value="walkin">Walk-in Customer</option>
+            <option value="named">Named Customer (M/S)</option>
+          </select>
+
+          <input
+            type="text"
+            id="customerName"
+            class="customer-name"
+            placeholder="Enter customer name"
+            style="display:none;"
+          >
+        </div>
+
+        <div class="d-flex justify-content-between pos-return-row">
+          <strong>Return:</strong>
+          <span id="returnAmount">Rs 0.00</span>
+        </div>
+
+        <button class="btn btn-success w-100 pos-complete-btn" id="completeSaleBtn">
+          Complete Sale
+        </button>
+
+        <button class="btn btn-outline-secondary w-100 mt-2" disabled>
+          Print Bill
+        </button>
+
+      </div>
+    </div>
+
+  </div>
 </div>
 
-<!-- POS JavaScript -->
+<!-- =========================
+     RECEIPT / BILL MODAL
+========================== -->
+<div class="receipt-overlay" id="billModal">
+  <div class="receipt">
+
+    <div class="r-center r-bold">ADIL GENERAL STORE</div>
+    <div class="r-center r-small">Androon Fareed Gate Bahawalpur</div>
+
+    <div class="r-line"></div>
+
+    <div class="r-row">
+      <span>Bill No:</span>
+      <span id="billNo"></span>
+    </div>
+
+    <div class="r-row">
+      <span>Ref ID:</span>
+      <span id="billRef"></span>
+    </div>
+
+    <div class="r-center r-small" id="billCustomer"></div>
+    <div class="r-center r-small" id="billDate"></div>
+
+    <div class="r-line"></div>
+
+    <div class="r-table-head">
+      <span>QTY</span>
+      <span>DESCRIPTION</span>
+      <span>PRICE</span>
+      <span>TOTAL</span>
+    </div>
+
+    <div id="billItems"></div>
+
+    <div class="r-line"></div>
+
+    <div class="r-row"><span>Total</span><span id="billTotal"></span></div>
+    <div class="r-row"><span>Cash</span><span id="billCash"></span></div>
+    <div class="r-row"><span>Return</span><span id="billReturn"></span></div>
+
+    <div class="r-line"></div>
+
+    <div class="r-center r-bold">THANKS FOR VISITING US</div>
+    <div class="r-center r-small">adilgeneralstore.com</div>
+
+    <button class="print-btn" onclick="window.print()">Print Bill</button>
+  </div>
+</div>
+
+<!-- PRODUCTS DATA -->
+{{ products|json_script:"productsData" }}  
+<script>  
+ const productsData = JSON.parse(     document.getElementById("productsData").textContent   ); </script>
+
+<!-- SCRIPTS -->
 <script src="{% static 'js/main.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>

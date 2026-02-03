@@ -1,167 +1,235 @@
-/* ===== GLOBAL ===== */
+/* ==================================================
+   GLOBAL
+================================================== */
 body {
-    background-color: #f4f6fb;
-    font-family: 'Segoe UI', sans-serif;
+  background-color: #f4f6fb;
+  font-family: "Segoe UI", sans-serif;
+  color: #333;
 }
 
-/* ===== CARD ===== */
-.app-card {
-    border-radius: 14px;
-    animation: fadeIn 0.4s ease-in;
-    border: none;
-}
-
-/* ===== HEADER ===== */
-.header-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-/* ===== SEARCH BOX ===== */
-.search-box {
-    max-width: 260px;
-    font-size: 14px;
-}
-
-/* ===== TABLE ===== */
-.table {
-    margin-top: 10px;
-}
-
-.table thead {
-    background-color: #0d6efd;
-    color: #fff;
-}
-
-.table thead th {
-    font-size: 13px;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-}
-
-.table tbody tr {
-    transition: background-color 0.2s ease;
-}
-
-.table tbody tr:hover {
-    background-color: #f1f3f9;
-}
-
-/* ===== BADGES ===== */
-.badge {
-    padding: 6px 14px;
-    font-size: 12px;
-    border-radius: 20px;
-}
-
-/* ===== BUTTONS ===== */
-.btn {
-    font-size: 13px;
-    border-radius: 20px;
-}
-
-.btn-outline-primary:hover {
-    background-color: #0d6efd;
-    color: #fff;
-}
-
-.btn-outline-danger:hover {
-    background-color: #dc3545;
-    color: #fff;
-}
-
-/* ===== FADE ANIMATION ===== */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.fade-row {
-    animation: fadeRow 0.2s ease-in;
-}
-
-@keyframes fadeRow {
-    from {
-        opacity: 0;
-        transform: translateY(4px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-/* ===============================
-   POS SCREEN STYLES
-   =============================== */
-
-/* POS cards same height */
+/* ==================================================
+   COMMON CARD
+================================================== */
 .pos-card {
-    height: 85vh;
-    border-radius: 14px;
-    border: none;
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  padding: 16px;
+  height: 85vh;
+  animation: fadeIn .35s ease-in;
 }
 
-/* Product list scroll */
+/* ==================================================
+   POS LAYOUT
+================================================== */
+.pos-container {
+  margin-top: 16px;
+}
+
+.pos-title {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* ==================================================
+   SEARCH + PRODUCTS
+================================================== */
+.pos-search {
+  font-size: 14px;
+}
+
 .pos-product-list {
-    max-height: 65vh;
-    overflow-y: auto;
+  max-height: 65vh;
+  overflow-y: auto;
 }
 
-/* Single product row */
 .pos-product-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 8px;
-    border-bottom: 1px solid #eee;
-    transition: background 0.2s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 6px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
 }
 
 .pos-product-item:hover {
-    background-color: #f1f3f9;
+  background: #f3f6fb;
 }
 
-/* Cart table */
-.pos-card table th {
-    font-size: 13px;
-    text-transform: uppercase;
-    color: #666;
+/* ==================================================
+   CART TABLE
+================================================== */
+.pos-cart-table th {
+  font-size: 13px;
+  background: #f1f3f9;
 }
 
-.pos-card table td {
-    font-size: 14px;
+.pos-cart-table td {
+  font-size: 14px;
+  vertical-align: middle;
 }
 
-/* Payment panel text */
-.pos-card strong {
-    font-size: 15px;
+.pos-qty-col {
+  width: 70px;
 }
 
-/* Payment buttons */
-.pos-card .btn-success {
-    font-size: 15px;
-    padding: 10px;
-    border-radius: 30px;
+/* ==================================================
+   PAYMENT
+================================================== */
+.pos-total-row,
+.pos-return-row {
+  font-size: 15px;
+  margin-bottom: 10px;
 }
 
-.pos-card .btn-outline-secondary {
-    border-radius: 30px;
+.pos-complete-btn {
+  border-radius: 30px;
+  font-weight: 600;
+  padding: 10px;
 }
 
-/* Scrollbar clean look */
+/* ==================================================
+   DISCOUNT + CUSTOMER
+================================================== */
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.discount-box,
+.customer-box {
+  margin-bottom: 14px;
+}
+
+.discount-row {
+  display: flex;
+  gap: 8px;
+}
+
+.discount-type,
+.discount-input,
+.customer-type,
+.customer-name {
+  border-radius: 6px;
+  padding: 6px;
+  font-size: 14px;
+  width: 100%;
+}
+
+/* ==================================================
+   RECEIPT OVERLAY
+================================================== */
+.receipt-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.receipt-overlay.show {
+  display: flex;
+}
+
+/* ==================================================
+   RECEIPT SLIP
+================================================== */
+.receipt {
+  width: 300px;
+  background: #fff;
+  padding: 12px;
+  font-size: 13px;
+  font-family: Arial, sans-serif;
+  border-radius: 6px;
+}
+
+.r-center { text-align: center; }
+.r-bold { font-weight: 700; }
+.r-small { font-size: 12px; }
+
+.r-line {
+  border-top: 1px dashed #aaa;
+  margin: 8px 0;
+}
+
+.r-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 3px 0;
+}
+
+.r-table-head {
+  display: grid;
+  grid-template-columns: 40px 1fr 60px 70px;
+  font-weight: 600;
+  border-bottom: 1px solid #000;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+.bill-item {
+  display: grid;
+  grid-template-columns: 40px 1fr 60px 70px;
+  margin-bottom: 4px;
+}
+
+/* PRINT BUTTON */
+.print-btn {
+  width: 100%;
+  margin-top: 10px;
+  border-radius: 20px;
+  padding: 6px;
+  font-size: 13px;
+  background: #222;
+  color: #fff;
+  border: none;
+}
+
+/* ==================================================
+   SCROLLBAR
+================================================== */
 .pos-product-list::-webkit-scrollbar {
-    width: 6px;
+  width: 6px;
+}
+.pos-product-list::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 10px;
 }
 
-.pos-product-list::-webkit-scrollbar-thumb {
-    background-color: #ccc;
-    border-radius: 10px;
+/* ==================================================
+   ANIMATIONS
+================================================== */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================================================
+   PRINT MODE
+================================================== */
+@media print {
+
+  body {
+    background: #fff;
+  }
+
+  .pos-container,
+  .receipt-overlay {
+    display: none !important;
+  }
+
+  .receipt {
+    display: block;
+    width: 58mm;
+    padding: 6px;
+    font-size: 12px;
+  }
+
+  .print-btn {
+    display: none;
+  }
 }
