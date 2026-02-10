@@ -134,60 +134,108 @@ body {
 .receipt-overlay.show {
   display: flex;
 }
+/* =========================
+   RECEIPT MODAL
+========================= */
 
-/* ==================================================
-   RECEIPT SLIP
-================================================== */
-.receipt {
-  width: 300px;
+.receipt-overlay{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.receipt-paper{
+  width: 320px;
   background: #fff;
-  padding: 12px;
+  padding: 14px;
+  font-family: Arial, Helvetica, sans-serif;
   font-size: 13px;
-  font-family: Arial, sans-serif;
   border-radius: 6px;
 }
 
-.r-center { text-align: center; }
-.r-bold { font-weight: 700; }
-.r-small { font-size: 12px; }
-
-.r-line {
-  border-top: 1px dashed #aaa;
-  margin: 8px 0;
+/* HEADER */
+.receipt-head{text-align:center}
+.receipt-head h2{
+  margin: 4px 0;
+  font-size: 18px;
+  letter-spacing: .5px;
+}
+.receipt-head .addr{
+  font-size: 12px;
+  color:#555;
+}
+.meta{
+  font-size:12px;
+  line-height:1.4;
 }
 
-.r-row {
-  display: flex;
-  justify-content: space-between;
-  margin: 3px 0;
+/* ITEMS */
+.receipt-items{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12.5px;
+}
+.receipt-items th{
+  border-bottom:1px dashed #000;
+  text-align:left;
+  padding-bottom:4px;
+}
+.receipt-items td{
+  padding:3px 0;
 }
 
-.r-table-head {
-  display: grid;
-  grid-template-columns: 40px 1fr 60px 70px;
-  font-weight: 600;
-  border-bottom: 1px solid #000;
-  padding-bottom: 4px;
-  margin-bottom: 4px;
+/* TOTALS */
+.receipt-totals{
+  font-size:13px;
+}
+.receipt-totals > div{
+  display:flex;
+  justify-content:space-between;
+}
+.receipt-totals .final{
+  font-weight:700;
+  border-top:1px dashed #000;
+  margin-top:4px;
+  padding-top:4px;
 }
 
-.bill-item {
-  display: grid;
-  grid-template-columns: 40px 1fr 60px 70px;
-  margin-bottom: 4px;
+/* FOOTER */
+.receipt-foot{
+  text-align:center;
+  font-size:12px;
+  margin-top:6px;
 }
 
 /* PRINT BUTTON */
-.print-btn {
-  width: 100%;
-  margin-top: 10px;
-  border-radius: 20px;
-  padding: 6px;
-  font-size: 13px;
-  background: #222;
-  color: #fff;
-  border: none;
+.print-btn{
+  width:100%;
+  margin-top:8px;
+  padding:8px;
+  border:none;
+  background:#111;
+  color:#fff;
+  border-radius:20px;
+  cursor:pointer;
 }
+
+/* =========================
+   PRINT MODE
+========================= */
+@media print{
+  body *{visibility:hidden}
+  .receipt-overlay,.receipt-paper{
+    visibility:visible;
+    position:absolute;
+    inset:0;
+    background:none;
+  }
+  .print-btn{display:none}
+}
+
 
 /* ==================================================
    SCROLLBAR

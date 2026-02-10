@@ -149,54 +149,68 @@
 </div>
 
 <!-- =========================
-     RECEIPT / BILL MODAL
-========================== -->
-<div class="receipt-overlay" id="billModal">
-  <div class="receipt">
+     RECEIPT / SLIP
+========================= -->
+<div id="billModal" class="receipt-overlay" style="display:none;">
 
-    <div class="r-center r-bold">ADIL GENERAL STORE</div>
-    <div class="r-center r-small">Androon Fareed Gate Bahawalpur</div>
+  <div class="receipt-paper">
 
-    <div class="r-line"></div>
-
-    <div class="r-row">
-      <span>Bill No:</span>
-      <span id="billNo"></span>
+    <div class="receipt-head">
+      <h2>ADIL GENERAL STORE</h2>
+      <div class="addr">Androon Fareed Gate Bahawalpur</div>
+      <hr>
+      <div class="meta">
+        <div><b>Ref ID:</b> <span id="billRef"></span></div>
+        <div id="billDate"></div>
+        <div id="billCustomer">>M/S Respected Customer</div>
+      </div>
     </div>
 
-    <div class="r-row">
-      <span>Ref ID:</span>
-      <span id="billRef"></span>
+    <hr>
+
+    <table class="receipt-items">
+      <thead>
+        <tr>
+          <th>QTY</th>
+          <th>DESCRIPTION</th>
+          <th>PRICE</th>
+          <th>TOTAL</th>
+        </tr>
+      </thead>
+      <tbody id="billItems"></tbody>
+    </table>
+
+    <hr>
+
+    <div class="receipt-totals">
+      <div><span>Total</span><span id="billTotal"></span></div>
+
+      <div id="discountRow" style="display:none;">
+        <span id="discountLabel"></span>
+        <span id="discountValue"></span>
+      </div>
+
+      <div class="final">
+        <span>Final Total</span>
+        <span id="billFinal"></span>
+      </div>
+
+      <div><span>Cash</span><span id="billCash"></span></div>
+      <div><span>Return</span><span id="billReturn"></span></div>
     </div>
 
-    <div class="r-center r-small" id="billCustomer"></div>
-    <div class="r-center r-small" id="billDate"></div>
+    <hr>
 
-    <div class="r-line"></div>
-
-    <div class="r-table-head">
-      <span>QTY</span>
-      <span>DESCRIPTION</span>
-      <span>PRICE</span>
-      <span>TOTAL</span>
+    <div class="receipt-foot">
+      THANKS FOR VISITING US<br>
+      adilgeneralstore.com
     </div>
-
-    <div id="billItems"></div>
-
-    <div class="r-line"></div>
-
-    <div class="r-row"><span>Total</span><span id="billTotal"></span></div>
-    <div class="r-row"><span>Cash</span><span id="billCash"></span></div>
-    <div class="r-row"><span>Return</span><span id="billReturn"></span></div>
-
-    <div class="r-line"></div>
-
-    <div class="r-center r-bold">THANKS FOR VISITING US</div>
-    <div class="r-center r-small">adilgeneralstore.com</div>
 
     <button class="print-btn" onclick="window.print()">Print Bill</button>
+
   </div>
 </div>
+
 
 <!-- PRODUCTS DATA -->
 {{ products|json_script:"productsData" }}  

@@ -113,60 +113,60 @@ def pos_view(request):
 # =====================================================
 # COMPLETE SALE (FINAL – DISCOUNT + CUSTOMER READY)
 # =====================================================
+from decimal import Decimal, InvalidOperation
+
 @csrf_exempt
 @transaction.atomic
 def complete_sale(request):
     if request.method != "POST":
         return JsonResponse({"success": False, "error": "Invalid request"})
 
-    # ===============================
-    # READ DATA FROM JS
-    # ===============================
-    data = json.loads(request.body)
+    try:
+        data = json.loads(request.body)
+    except:
+        return JsonResponse({"success": False, "error": "Invalid JSON"})
 
     cart = data.get("cart", [])
-    discount_type = data.get("discount_type", "none")
-    discount_value = Decimal(str(data.get("discount_value", 0)))
-    customer_type = data.get("customer_type", "walkin")
-    customer_name = data.get("customer_name", "").strip() or None
-
     if not cart:
         return JsonResponse({"success": False, "error": "Cart empty"})
 
-    # ===============================
-    # BILL NUMBER
-    # ===============================
+    # ---------- SAFE READ ----------
+    discount_type = data.get("discount_type", "none")
+
+    try:
+        discount_value = Decimal(str(data.get("discount_value") or "0"))
+    except InvalidOperation:
+        discount_value = Decimal("0")
+
+    customer_type = data.get("customer_type", "walkin")
+    customer_name = data.get("customer_name") or None
+
+    # ---------- BILL NUMBER ----------
     last_sale = Sale.objects.order_by("-id").first()
     next_bill_no = last_sale.bill_no + 1 if last_sale else 1
 
-    # ===============================
-    # TOTAL BEFORE DISCOUNT
-    # ===============================
     total_before = Decimal("0.00")
 
+    # ---------- CALCULATE TOTAL ----------
     for item in cart:
         product = Product.objects.get(id=item["id"])
         qty = int(item["qty"])
-        line_total = Decimal(qty) * product.sale_price
-        total_before += line_total
+        total_before += Decimal(qty) * product.sale_price
 
-    # ===============================
-    # DISCOUNT CALCULATION
-    # ===============================
+    # ---------- DISCOUNT ----------
     discount_amount = Decimal("0.00")
 
-    if discount_type == "percent":
+    if discount_type == "percent" and discount_value > 0:
         discount_amount = (total_before * discount_value) / Decimal("100")
-    elif discount_type == "rs":
+
+    elif discount_type == "rs" and discount_value > 0:
         discount_amount = discount_value
 
     total_after = total_before - discount_amount
     if total_after < 0:
         total_after = Decimal("0.00")
 
-    # ===============================
-    # CREATE SALE
-    # ===============================
+    # ---------- SAVE SALE ----------
     sale = Sale.objects.create(
         bill_no=next_bill_no,
         customer_type=customer_type,
@@ -177,31 +177,27 @@ def complete_sale(request):
         total_after_discount=total_after,
     )
 
-    # ===============================
-    # SAVE ITEMS + UPDATE STOCK
-    # ===============================
+    # ---------- SAVE ITEMS ----------
     for item in cart:
         product = Product.objects.get(id=item["id"])
         qty = int(item["qty"])
+
+        line_total = Decimal(qty) * product.sale_price
 
         SaleItem.objects.create(
             sale=sale,
             product=product,
             qty=qty,
             price=product.sale_price,
-            total=Decimal(qty) * product.sale_price
+            total=line_total,
         )
 
         product.quantity -= qty
         product.save()
 
-    # ===============================
-    # RESPONSE TO JS
-    # ===============================
     return JsonResponse({
         "success": True,
         "bill_no": sale.bill_no,
         "ref_id": sale.ref_id,
-        "date": sale.date.strftime("%d-%b-%Y, %I:%M %p"),
-        "total": str(total_after),
+        "date": sale.date.strftime("%d-%b-%Y %I:%M %p"),
     })
